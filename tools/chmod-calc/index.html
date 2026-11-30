@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>chmod 権限計算機｜755・644・600の意味を日本語で｜dev-tools-jp</title>
+  <meta name="description" content="chmodの数値と記号を相互変換し、所有者・グループ・その他の権限や危険な設定を日本語で確認できます。入力はブラウザ内だけで処理します。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="chmod 権限計算機｜dev-tools-jp">
+  <meta property="og:description" content="755・644・600などの権限を相互変換。危険な権限も日本語で確認します。">
+  <meta property="og:url" content="https://supportapp3-lab.github.io/dev-tools-jp/tools/chmod-calc/">
+  <meta property="og:locale" content="ja_JP">
+  <link rel="stylesheet" href="style.css">
+  <script src="chmod.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header><a class="brand" href="../../">dev-tools-jp</a><span class="privacy"><span aria-hidden="true">●</span> ブラウザ内で処理</span></header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">Linuxのファイル権限を、数字から読み解く</p>
+        <h1>chmod 権限計算機</h1>
+        <p class="lead">755・0644・4755などの数値と、<code>rwxr-xr-x</code> の記号を相互変換します。各権限の意味と、注意が必要な設定を日本語で確認できます。<br>入力内容は送信・保存されず、このページ内だけで処理します。</p>
+      </section>
+      <div class="workspace">
+        <section class="panel input-panel" aria-labelledby="input-heading">
+          <div class="panel-heading"><h2 id="input-heading"><span class="step">01</span> 権限を入力・編集</h2><button type="button" id="clear" class="text-button">入力を消去</button></div>
+          <label for="mode-input">数値または記号表記</label>
+          <input id="mode-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="mode-help" placeholder="755 / rwxr-xr-x / u=rwx,g=rx,o=rx">
+          <p id="mode-help" class="hint">3桁/4桁の8進数、ls -l形式（種別文字つきも可）、または u=rwx,g=rx,o=rx 形式に対応します。</p>
+          <div class="target-row"><label for="target">対象の想定</label><select id="target"><option value="file">一般ファイル</option><option value="directory">ディレクトリ</option><option value="secret">秘密鍵・.envなど</option></select></div>
+          <form id="permissions">
+            <fieldset>
+              <legend>基本権限</legend>
+              <div class="permission-grid" role="group" aria-label="所有者・グループ・その他の基本権限">
+                <div></div><strong>読み取り r</strong><strong>書き込み w</strong><strong>実行 x</strong>
+                <strong>所有者</strong><label><input type="checkbox" data-shift="6" data-bit="4" aria-label="所有者 読み取り"> r</label><label><input type="checkbox" data-shift="6" data-bit="2" aria-label="所有者 書き込み"> w</label><label><input type="checkbox" data-shift="6" data-bit="1" aria-label="所有者 実行"> x</label>
+                <strong>グループ</strong><label><input type="checkbox" data-shift="3" data-bit="4" aria-label="グループ 読み取り"> r</label><label><input type="checkbox" data-shift="3" data-bit="2" aria-label="グループ 書き込み"> w</label><label><input type="checkbox" data-shift="3" data-bit="1" aria-label="グループ 実行"> x</label>
+                <strong>その他</strong><label><input type="checkbox" data-shift="0" data-bit="4" aria-label="その他 読み取り"> r</label><label><input type="checkbox" data-shift="0" data-bit="2" aria-label="その他 書き込み"> w</label><label><input type="checkbox" data-shift="0" data-bit="1" aria-label="その他 実行"> x</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>特殊ビット</legend>
+              <div class="special-grid">
+                <label><input type="checkbox" data-special="2048" aria-label="setuid"> setuid（4000）</label>
+                <label><input type="checkbox" data-special="1024" aria-label="setgid"> setgid（2000）</label>
+                <label><input type="checkbox" data-special="512" aria-label="sticky bit"> sticky bit（1000）</label>
+              </div>
+            </fieldset>
+          </form>
+          <div class="preset-block"><h3>よく使うプリセット</h3><div class="presets">
+            <button type="button" data-preset="644">一般ファイル 644</button><button type="button" data-preset="755">実行ファイル/ディレクトリ 755</button><button type="button" data-preset="600">SSH秘密鍵 600</button><button type="button" data-preset="700">~/.ssh 700</button><button type="button" data-preset="authorized-keys">authorized_keys 600</button><button type="button" data-preset="env">.env 600</button><button type="button" data-preset="1777">/tmp 相当 1777</button>
+          </div></div>
+        </section>
+        <section class="panel result-panel" aria-labelledby="result-heading" aria-live="polite">
+          <div class="panel-heading"><h2 id="result-heading"><span class="step">02</span> 変換結果</h2></div>
+          <p id="status" class="result-status" role="status">数値・記号・チェックボックスのいずれかを入力してください。</p>
+          <div class="outputs"><div><span>数値</span><output id="octal-output">000</output></div><div><span>記号</span><output id="symbolic-output">---------</output></div></div>
+          <h3>chmod コマンド例</h3><pre><code id="numeric-command">chmod 000 対象パス</code></pre><pre><code id="symbolic-command">chmod u=,g=,o= 対象パス</code></pre>
+          <h3>各権限の意味</h3><ul id="description" class="description"></ul>
+          <h3>注意点</h3><ul id="warnings" class="warnings"></ul>
+        </section>
+      </div>
+      <section class="notes" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">何をするツールか・使い方・注意点</h2>
+        <p>数値表記の各桁は、所有者・グループ・その他に許可する読み取り（4）・書き込み（2）・実行（1）の合計です。たとえば 755 は所有者がすべて、グループとその他が読み取り・実行できます。先頭の4桁目は setuid（4）・setgid（2）・sticky bit（1）です。</p>
+        <p>数値や記号を入力するか、チェックボックスやプリセットを操作します。どの方法でも他の表示に反映されます。ls -l形式の先頭のファイル種別文字は権限計算から除きます。</p>
+        <p>警告は一般的な確認ポイントです。実効アクセスはACL、親ディレクトリ、所有者、グループ、サービス設定などにも左右されます。警告がない場合も安全性を保証しません。実行前に対象パスとコマンドを確認してください。</p>
+        <p>入力値はブラウザのメモリ内だけで処理し、外部送信・保存・ログイン・広告・外部ライブラリは使いません。</p>
+      </section>
+    </main>
+    <footer><a href="../../">← ツール一覧へ</a><p>すべての処理はお使いのブラウザ内で完結します。</p></footer>
+  </div>
+</body>
+</html>
