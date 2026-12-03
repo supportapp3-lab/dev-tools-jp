@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>systemd ユニット安全チェッカー｜.service の権限・キー直書きを確認｜dev-tools-jp</title>
+  <meta name="description" content="systemd .service のroot実行、隔離設定、権限、環境変数へのキー直書きなどをブラウザ内で確認します。入力は送信・保存しません。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="systemd ユニット安全チェッカー | dev-tools-jp">
+  <meta property="og:description" content="systemd unit の設定見直し候補をブラウザ内で確認。入力は送信・保存しません。">
+  <meta property="og:url" content="https://supportapp3-lab.github.io/dev-tools-jp/tools/systemd-check/">
+  <meta property="og:locale" content="ja_JP">
+  <link rel="stylesheet" href="style.css">
+  <script src="checker.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header><a class="brand" href="../../">dev-tools-jp</a><span class="privacy"><span aria-hidden="true">●</span> ブラウザ内で処理</span></header>
+    <nav class="top-nav" aria-label="メインナビゲーション"><a href="../../">ツール一覧</a><a href="../compose-check/">Compose設定チェッカー</a><a href="../sshd-check/">sshd_configチェッカー</a></nav>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">常駐サービスの権限と隔離を見直す</p>
+        <h1>systemd ユニット<br>安全チェッカー</h1>
+        <p class="lead">.service の設定から見直し候補を表示します。<br>入力は送信・保存されず、このブラウザ内だけで処理します。</p>
+      </section>
+      <div class="workspace">
+        <section class="panel input-panel" aria-labelledby="input-heading">
+          <div class="panel-heading"><h2 id="input-heading"><span class="step">01</span> unit ファイルを入力</h2><button type="button" id="clear" class="text-button">入力を消去</button></div>
+          <label for="config">確認したい .service の内容</label>
+          <textarea id="config" rows="20" maxlength="200001" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="[Unit]&#10;Description=...&#10;&#10;[Service]&#10;ExecStart=..."></textarea>
+          <p class="hint">最大20万文字。行番号を保ったまま行末の \ による継続をまとめます。Include相当の別unitやsystemdの実効値は読み込みません。</p>
+          <div class="actions"><button type="button" id="check" class="primary">設定をチェック <span aria-hidden="true">→</span></button><button type="button" id="unsafe-sample" class="secondary">危ない例</button><button type="button" id="safe-sample" class="secondary">安全寄りの例</button></div>
+        </section>
+        <section class="panel result-panel" aria-labelledby="result-heading" aria-live="polite">
+          <div class="panel-heading"><h2 id="result-heading"><span class="step">02</span> 確認結果</h2><span id="count" class="count" hidden></span></div>
+          <p id="status" class="result-status" role="status">貼り付け後に「設定をチェック」を押してください。</p>
+          <div id="empty" class="empty-state"><span class="empty-icon" aria-hidden="true">≡</span><p>行番号・重要度・理由・修正案をここに表示します。</p></div>
+          <ol id="findings" class="findings" aria-label="systemd unit の指摘"></ol>
+        </section>
+      </div>
+      <section class="notes" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">確認する項目</h2>
+        <p>root実行、Environment= の秘密値、EnvironmentFile= の一時領域、特権実行、書込可能な場所からの実行、NoNewPrivileges、ProtectSystem、ProtectHome、PrivateTmp、capability、再起動間隔などを簡易確認します。</p>
+        <h2>使い方と注意点</h2>
+        <p>設定全体を貼り付け、危ない例・安全寄りの例も試せます。結果には設定値や秘密値を表示しません。コピーできる追記例は一般的な提案であり、既存 unit にそのまま適用するものではありません。</p>
+        <p>これは systemd の完全なパーサーや <code>systemd-analyze security</code> の代替ではありません。複数ファイル、変数展開、Drop-In、実効ユーザー、カーネル・systemdのバージョン差、実行ファイルや親ディレクトリの所有権は確認しません。検出ゼロでも安全を保証しません。</p>
+        <p><code>ProtectSystem=strict</code> では書込み先を <code>ReadWritePaths=</code> で追加する必要がある場合があります。変更前にサービスの必要権限を確認してください。実機では <code>systemd-analyze security &lt;unit名&gt;</code> も利用できます。</p>
+        <p>入力内容はタブ内のメモリだけで処理し、ネットワーク通信・保存・ログイン・広告・外部ライブラリは使いません。秘密らしい値は指摘にも推奨例にも再表示しません。</p>
+        <h2>推奨設定を足した例</h2>
+        <label for="recommendation">用途に合わせて調整してから unit に反映してください</label>
+        <textarea id="recommendation" rows="12" readonly spellcheck="false" aria-label="推奨設定の例"></textarea>
+      </section>
+    </main>
+    <footer><a href="../../">← ツール一覧へ</a><p>すべての処理はお使いのブラウザ内で完結します。</p></footer>
+  </div>
+</body>
+</html>
