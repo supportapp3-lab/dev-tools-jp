@@ -36,27 +36,18 @@ ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=1
 CapabilityBoundingSet=~
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallFilter=@system-service
 Restart=on-failure
 RestartSec=5s
 Type=simple
 
-[Install]
-WantedBy=multi-user.target`;
-
-  const recommendation = `# 既存の [Service] に追記・調整する例です。書込先と実行ユーザーを確認してください。
-[Service]
-User=service-user
-NoNewPrivileges=yes
-ProtectSystem=strict
-ProtectHome=yes
-PrivateTmp=yes
-CapabilityBoundingSet=~
-EnvironmentFile=/etc/<name>/env
-Restart=on-failure
-RestartSec=5s
-Type=simple
-
-# [Install] が必要なサービスでは、用途に合う target を選んで追加します。
 [Install]
 WantedBy=multi-user.target`;
 
@@ -106,11 +97,12 @@ WantedBy=multi-user.target`;
 
   function parse(input) {
     const sections = new Map();
-    let section = '', incomplete = false;
+    let section = '';
+    const incompleteLines = new Set();
     for (const entry of logicalLines(input)) {
       const raw = entry.text;
       const trimmed = raw.trim();
-      if (entry.incomplete) incomplete = true;
+      if (entry.incomplete) incompleteLines.add(entry.line);
       if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith(';')) continue;
       const header = /^\[([^\]]+)\]$/.exec(trimmed);
       if (header) {
@@ -119,13 +111,13 @@ WantedBy=multi-user.target`;
         continue;
       }
       const match = /^([A-Za-z][A-Za-z0-9]*)\s*=\s*(.*)$/.exec(trimmed);
-      if (!section || !match) { incomplete = true; continue; }
+      if (!section || !match) { incompleteLines.add(entry.line); continue; }
       const split = splitWords(match[2]);
-      if (split.incomplete) incomplete = true;
+      if (split.incomplete) incompleteLines.add(entry.line);
       if (!sections.has(section)) sections.set(section, []);
       sections.get(section).push({ key: match[1], value: match[2], words: split.words, line: entry.line });
     }
-    return { sections, incomplete };
+    return { sections, incompleteLines: [...incompleteLines].sort((a, b) => a - b) };
   }
 
   function entries(parsed, section, key) {
@@ -139,6 +131,14 @@ WantedBy=multi-user.target`;
 
   function booleanIsTrue(item) {
     return Boolean(item && TRUE_VALUES.has((item.words[0] || '').toLowerCase()));
+  }
+
+  function isSecretAssignment(assignment) {
+    const match = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/.exec(assignment);
+    if (!match) return false;
+    const [, name, value] = match;
+    return /(KEY|TOKEN|SECRET|PASSWORD)/i.test(name)
+      || /(?:sk-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,})/i.test(value);
   }
 
   function isWritableLocation(value) {
@@ -170,6 +170,8 @@ WantedBy=multi-user.target`;
     if (typeof input !== 'string') throw new TypeError('設定を文字列で入力してください。');
     if (input.length > MAX_LENGTH) throw new RangeError('入力は20万文字以内にしてください。');
     const parsed = parse(input), findings = [], seen = new Set();
+    const noService = !parsed.sections.has('Service');
+    if (noService) return { findings, incomplete: true, incompleteLines: parsed.incompleteLines, noService, truncated: false };
     const service = parsed.sections.get('Service') || [];
     const install = parsed.sections.get('Install') || [];
     const serviceLine = service.length ? service[0].line : 1;
@@ -186,12 +188,7 @@ WantedBy=multi-user.target`;
 
     for (const item of entries(parsed, 'Service', 'Environment')) {
       for (const assignment of item.words) {
-        const match = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/.exec(assignment);
-        if (!match) continue;
-        const [, name, value] = match;
-        const secretName = /(KEY|TOKEN|SECRET|PASSWORD)/i.test(name);
-        const tokenValue = /(?:sk-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,})/i.test(value);
-        if (secretName || tokenValue) {
+        if (isSecretAssignment(assignment)) {
           add(findings, seen, 'high', 'inlineSecret', item.line, 'Environment= に秘密値の直書きがあります',
             'キー名または値がAPIキー・トークン・パスワードらしい形式です。値は画面に表示しません。',
             'EnvironmentFile=/etc/<name>/env を使い、rootだけが読める権限でファイルを管理してください。');
@@ -281,10 +278,126 @@ WantedBy=multi-user.target`;
     }
 
     findings.sort((a, b) => a.line - b.line || a.id.localeCompare(b.id));
-    return { findings: findings.slice(0, MAX_FINDINGS), incomplete: parsed.incomplete, truncated: findings.truncated === true };
+    return { findings: findings.slice(0, MAX_FINDINGS), incomplete: parsed.incompleteLines.length > 0,
+      incompleteLines: parsed.incompleteLines, noService, truncated: findings.truncated === true };
   }
 
-  const api = { MAX_LENGTH, MAX_FINDINGS, analyze, unsafeSample, safeSample, recommendation };
+  function recommendation(input, analysis = analyze(input)) {
+    if (analysis.noService) return '# [Service] セクションを確認できません。入力を修正してから再チェックしてください。';
+    if (!analysis.findings.length) return input.replace(/\r\n?/g, '\n');
+
+    const logical = logicalLines(input);
+    const lines = logical.map((entry) => entry.text);
+    const ids = new Set(analysis.findings.map((finding) => finding.id));
+    const serviceValues = new Map();
+    const installValues = new Map();
+    const notes = [];
+    const settingMap = [
+      ['userMissing', 'userRoot', 'User', 'service-user'],
+      ['noNewPrivileges', null, 'NoNewPrivileges', 'yes'],
+      ['protectSystem', null, 'ProtectSystem', 'strict'],
+      ['protectHome', null, 'ProtectHome', 'yes'],
+      ['privateTmp', null, 'PrivateTmp', 'yes'],
+      ['restartLoop', null, 'RestartSec', '5s'],
+      ['missingProtectKernelTunables', null, 'ProtectKernelTunables', 'yes'],
+      ['missingProtectKernelModules', null, 'ProtectKernelModules', 'yes'],
+      ['missingProtectControlGroups', null, 'ProtectControlGroups', 'yes'],
+      ['missingRestrictSUIDSGID', null, 'RestrictSUIDSGID', 'yes'],
+      ['missingLockPersonality', null, 'LockPersonality', 'yes'],
+      ['missingMemoryDenyWriteExecute', null, 'MemoryDenyWriteExecute', 'yes'],
+      ['missingRestrictAddressFamilies', null, 'RestrictAddressFamilies', 'AF_UNIX AF_INET AF_INET6'],
+      ['missingSystemCallFilter', null, 'SystemCallFilter', '@system-service'],
+      ['missingType', null, 'Type', 'simple']
+    ];
+    for (const [firstId, secondId, key, value] of settingMap) {
+      if (ids.has(firstId) || (secondId && ids.has(secondId))) serviceValues.set(key, value);
+    }
+    if (ids.has('inlineSecret') || ids.has('environmentFileWritable')) {
+      serviceValues.set('EnvironmentFile', '/etc/<name>/env');
+    }
+    if (ids.has('strongCapability')) {
+      serviceValues.set('CapabilityBoundingSet', '~');
+      serviceValues.set('AmbientCapabilities', '');
+      notes.push('# capability は必要なものだけ個別に許可してください。');
+    }
+    if (ids.has('execPrivileged')) notes.push('# ExecStart の + を外し、User= で指定した専用ユーザーで動かす例です。');
+    if (ids.has('execWritablePath')) notes.push('# ExecStart の実行ファイルは root 管理の場所へ移し、所有者と親ディレクトリの権限を確認してください。');
+    if (ids.has('missingWantedBy')) installValues.set('WantedBy', 'multi-user.target');
+
+    const secretLines = new Set(analysis.findings.filter((finding) => finding.id === 'inlineSecret').map((finding) => finding.line));
+    const unsafeEnvFileLines = new Set(analysis.findings.filter((finding) => finding.id === 'environmentFileWritable').map((finding) => finding.line));
+    const privilegedLines = new Set(analysis.findings.filter((finding) => finding.id === 'execPrivileged').map((finding) => finding.line));
+    let section = '';
+    for (let i = 0; i < lines.length; i += 1) {
+      const header = /^\s*\[([^\]]+)\]\s*$/.exec(lines[i].trim());
+      if (header) section = header[1];
+      if (section !== 'Service') continue;
+      const sourceLine = logical[i]?.line;
+      if (secretLines.has(sourceLine) && /^\s*Environment\s*=/i.test(lines[i])) {
+        const value = lines[i].slice(lines[i].indexOf('=') + 1);
+        const assignments = splitWords(value).words.map((assignment) => {
+          const match = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/.exec(assignment);
+          if (!match) return '***';
+          const safeValue = isSecretAssignment(assignment) ? '***' : match[2];
+          return `${match[1]}=${/\s/.test(safeValue) ? `"${safeValue.replace(/"/g, '\\"')}"` : safeValue}`;
+        });
+        lines[i] = `Environment=${assignments.join(' ')}`;
+      }
+      if (unsafeEnvFileLines.has(sourceLine) && /^\s*EnvironmentFile\s*=/i.test(lines[i])) {
+        lines[i] = 'EnvironmentFile=/etc/<name>/env';
+      }
+      if (privilegedLines.has(sourceLine) && /^\s*ExecStart\s*=/i.test(lines[i])) {
+        lines[i] = lines[i].replace(/^(\s*ExecStart\s*=\s*)(\S+)(.*)$/i, (_, prefix, command, rest) => {
+          const markers = command.match(/^[-@!:+]*/)[0];
+          return `${prefix}${markers.replace(/\+/g, '')}${command.slice(markers.length)}${rest}`;
+        });
+      }
+    }
+
+    const replaceOrInsert = (target, values) => {
+      if (!values.size) return;
+      let targetStart = -1;
+      let current = '';
+      const lastDirective = new Map();
+      for (let i = 0; i < lines.length; i += 1) {
+        const header = /^\s*\[([^\]]+)\]\s*$/.exec(lines[i].trim());
+        if (header) {
+          current = header[1];
+          if (current === target && targetStart < 0) targetStart = i;
+        }
+        const directive = /^\s*([A-Za-z][A-Za-z0-9]*)\s*=/.exec(lines[i]);
+        if (current === target && directive) lastDirective.set(directive[1], i);
+      }
+      if (targetStart < 0) {
+        lines.push('', `[${target}]`);
+        for (const [key, value] of values) lines.push(`${key}=${value}`);
+        return;
+      }
+      for (const [key, value] of values) {
+        const existing = lastDirective.get(key);
+        if (existing !== undefined) {
+          lines[existing] = `${key}=${value}`;
+          continue;
+        }
+        let insertAt = lines.length;
+        for (let i = targetStart + 1; i < lines.length; i += 1) {
+          if (/^\s*\[[^\]]+\]\s*$/.test(lines[i].trim())) { insertAt = i; break; }
+        }
+        lines.splice(insertAt, 0, `${key}=${value}`);
+        for (const [storedKey, index] of lastDirective) if (index >= insertAt) lastDirective.set(storedKey, index + 1);
+      }
+    };
+
+    replaceOrInsert('Service', serviceValues);
+    replaceOrInsert('Install', installValues);
+    if (notes.length) {
+      const serviceStart = lines.findIndex((line) => /^\s*\[Service\]\s*$/.test(line.trim()));
+      lines.splice(serviceStart + 1, 0, ...notes);
+    }
+    return lines.join('\n');
+  }
+
+  const api = { MAX_LENGTH, MAX_FINDINGS, analyze, recommendation, unsafeSample, safeSample };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SystemdCheck = api;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

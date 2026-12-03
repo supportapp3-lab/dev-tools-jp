@@ -35,6 +35,47 @@ test('flags absent and dangerous settings at the expected severities', () => {
 test('safe example has no high or medium findings and accepts boolean case variants', () => {
   const result = api.analyze(api.safeSample);
   assert.ok(!result.findings.some((item) => ['high', 'medium'].includes(item.severity)));
+  assert.equal(result.findings.length, 0);
+  assert.equal(api.recommendation(api.safeSample, result), api.safeSample);
+});
+
+test('recommendation follows findings, removes privileged prefixes, and masks detected values', () => {
+  const token = 'ghp_1234567890abcdef1234';
+  const input = `[Unit]\nDescription=Worker\n[Service]\nUser=root\nEnvironment=API_TOKEN=${token}\nExecStart=+/home/demo/worker\nRestart=always`;
+  const result = api.analyze(input);
+  const recommended = api.recommendation(input, result);
+  assert.notEqual(recommended, api.recommendation(api.unsafeSample));
+  assert.match(recommended, /User=service-user/);
+  assert.match(recommended, /Environment=API_TOKEN=\*\*/);
+  assert.match(recommended, /EnvironmentFile=\/etc\/<name>\/env/);
+  assert.match(recommended, /ExecStart=\/home\/demo\/worker/);
+  assert.match(recommended, /NoNewPrivileges=yes/);
+  assert.match(recommended, /RestartSec=5s/);
+  assert.ok(!recommended.includes(token));
+  assert.ok(!JSON.stringify(result.findings).includes(token));
+});
+
+test('missing service and incomplete line details are returned without false root findings', () => {
+  const noSection = api.analyze('not a unit');
+  assert.equal(noSection.noService, true);
+  assert.equal(noSection.findings.length, 0);
+  assert.equal(noSection.incompleteLines[0], 1);
+  const malformedSection = api.analyze('[Service\nUser=root');
+  assert.equal(malformedSection.noService, true);
+  assert.equal(malformedSection.findings.length, 0);
+  const unterminated = api.analyze('[Service]\nDescription="open quote');
+  assert.equal(unterminated.noService, false);
+  assert.deepEqual(unterminated.incompleteLines, [2]);
+  const continuation = api.analyze('[Service]\nExecStart=/bin/worker \\');
+  assert.equal(continuation.incomplete, true);
+  assert.deepEqual(continuation.incompleteLines, [2]);
+});
+
+test('analysis reports when its finding list reaches the display cap', () => {
+  const input = ['[Service]', ...Array.from({ length: 305 }, () => 'AmbientCapabilities=CAP_SYS_ADMIN')].join('\n');
+  const result = api.analyze(input);
+  assert.equal(result.findings.length, api.MAX_FINDINGS);
+  assert.equal(result.truncated, true);
 });
 
 test('comments, continuations, repeated Environment keys and command prefixes are handled', () => {
@@ -50,7 +91,7 @@ test('token-shaped values are not returned in findings or the generic recommenda
   const result = api.analyze(`[Service]\nEnvironment=SERVICE_MODE=${token}`);
   assert.ok(result.findings.some((item) => item.id === 'inlineSecret'));
   assert.ok(!JSON.stringify(result).includes(token));
-  assert.ok(!api.recommendation.includes(token));
+  assert.ok(!api.recommendation(`[Service]\nEnvironment=SERVICE_MODE=${token}`).includes(token));
 });
 
 test('empty, malformed sections and unterminated continuation do not throw', () => {
@@ -83,13 +124,28 @@ test('browser app uses text nodes only, clears input, and does not use network o
   const click = (id) => elements.get(id).listeners.click();
   click('unsafe-sample');
   assert.ok(elements.get('findings').children.length > 0);
-  assert.equal(elements.get('recommendation').value, api.recommendation);
+  assert.notEqual(elements.get('recommendation').value, api.unsafeSample);
+  assert.match(elements.get('recommendation').value, /Environment=API_TOKEN=\*\*/);
+  assert.match(elements.get('recommendation').value, /EnvironmentFile=\/etc\/<name>\/env/);
+  assert.ok(!elements.get('recommendation').value.includes('dummy-example-token'));
   click('safe-sample');
   assert.ok(elements.get('findings').children.every((node) => !node.className.includes('finding-high') && !node.className.includes('finding-medium')));
   assert.match(elements.get('status').textContent, /安全の保証ではありません/);
+  assert.equal(elements.get('recommendation').value, api.safeSample);
   elements.get('config').value = '[Service]\nEnvironment=TOKEN=dummy-token-value';
   click('check');
   assert.ok(!JSON.stringify(elements.get('findings').children).includes('dummy-token-value'));
+  assert.ok(!elements.get('recommendation').value.includes('dummy-token-value'));
+  elements.get('config').value = 'not a unit'; click('check');
+  assert.match(elements.get('status').textContent, /\[Service\] セクションが見つかりません/);
+  assert.equal(elements.get('findings').children.length, 0);
+  elements.get('config').value = '[Service\nUser=root'; click('check');
+  assert.match(elements.get('status').textContent, /\[Service\] セクションが見つかりません/);
+  assert.equal(elements.get('findings').children.length, 0);
+  elements.get('config').value = '[Service]\nDescription="open quote'; click('check');
+  assert.match(elements.get('status').textContent, /閉じていない引用符.*2行目/);
+  elements.get('config').value = ['[Service]', ...Array.from({ length: 305 }, () => 'AmbientCapabilities=CAP_SYS_ADMIN')].join('\n'); click('check');
+  assert.match(elements.get('status').textContent, /表示上限で打ち切られています/);
   click('clear'); assert.equal(elements.get('config').value, '');
   windowEvents.pagehide(); assert.equal(elements.get('config').value, '');
 });

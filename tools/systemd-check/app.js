@@ -19,9 +19,16 @@
     if (!input.value.trim()) { status.textContent = 'unit ファイルを貼り付けるか、サンプルを選んでください。'; return; }
     try {
       const result = api.analyze(input.value);
+      if (result.noService) {
+        status.textContent = `[Service] セクションが見つかりません。入力を確認してください。${result.incompleteLines.length ? ` 解釈できない行: ${result.incompleteLines.join(', ')}行目。` : ''}`;
+        return;
+      }
       count.hidden = false; count.textContent = `${result.findings.length}件`;
       empty.hidden = true;
-      status.textContent = `${result.findings.length ? `${result.findings.length}件の見直し候補があります。` : '該当するパターンは見つかりませんでした。'} 結果は安全の保証ではありません。${result.incomplete ? ' 一部の書式を解析できていません。' : ''}${result.truncated ? ' 表示件数の上限に達しています。入力を分けてください。' : ''}`;
+      const issues = [];
+      if (result.incomplete) issues.push(`セクション外の行・解釈できない行・閉じていない引用符や継続行があります（${result.incompleteLines.join(', ')}行目）。`);
+      if (result.truncated) issues.push('指摘は表示上限で打ち切られています。入力を分けてください。');
+      status.textContent = `${result.findings.length ? `${result.findings.length}件の見直し候補があります。` : '該当するパターンは見つかりませんでした。'} 結果は安全の保証ではありません。 ${issues.join(' ')}`.trim();
       for (const finding of result.findings) {
         const item = element('li', `finding finding-${finding.severity}`, '');
         const top = element('div', 'finding-header', '');
@@ -29,7 +36,7 @@
         item.append(top, element('h3', '', finding.title), element('p', '', finding.why), element('p', 'recommendation', `修正案: ${finding.fix}`));
         list.append(item);
       }
-      recommendation.value = api.recommendation;
+      recommendation.value = api.recommendation(input.value, result);
     } catch (_) { reset('チェックできませんでした。入力サイズと unit の書式を確認してください。'); }
   }
   document.getElementById('check').addEventListener('click', check);
