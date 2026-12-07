@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>.gitignore チェッカー｜.envや秘密鍵の除外漏れを確認｜dev-tools-jp</title>
+  <meta name="description" content=".gitignoreのパターンと代表的な秘密ファイルの一覧をブラウザ内で確認し、除外漏れや効いている行を日本語で表示します。入力は送信・保存しません。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content=".gitignore チェッカー｜dev-tools-jp">
+  <meta property="og:description" content=".envや秘密鍵などの.gitignore除外漏れをブラウザ内でチェック。入力内容は送信・保存しません。">
+  <meta property="og:url" content="https://supportapp3-lab.github.io/dev-tools-jp/tools/gitignore-check/">
+  <meta property="og:locale" content="ja_JP">
+  <link rel="stylesheet" href="style.css">
+  <script src="checker.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header"><a href="../../" class="brand">dev-tools-jp</a><span class="privacy"><span aria-hidden="true">●</span> ブラウザ内で処理</span></header>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">共有・公開する、その前に</p>
+        <h1>.gitignore<br class="mobile-break">秘密ファイル漏れチェッカー</h1>
+        <p class="lead">秘密鍵や認証情報が、Gitの追跡対象になっていないか確認します。入力はこのブラウザ内だけで処理されます。</p>
+      </div>
+      <div class="workspace">
+        <section class="panel input-panel" aria-labelledby="input-heading">
+          <div class="panel-heading"><h2 id="input-heading"><span class="step">01</span> .gitignoreを入力</h2><button type="button" id="sample" class="text-button">サンプル入力</button></div>
+          <label for="ignore">確認したい.gitignoreの内容</label>
+          <textarea id="ignore" rows="11" maxlength="200000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="# 例
+.env
+node_modules/
+*.pem" aria-describedby="ignore-help"></textarea>
+          <p id="ignore-help" class="hint">最大20万文字・5,000行。コメント、否定パターン、*・?・[]・**などの基本ルールを確認します。</p>
+          <label for="paths" class="paths-label">ファイルパス一覧（任意、1行1件）</label>
+          <textarea id="paths" rows="6" maxlength="200000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder=".env.local&#10;config/.env&#10;server.pem" aria-describedby="paths-help"></textarea>
+          <p id="paths-help" class="hint">空欄なら、.env・秘密鍵・認証ファイル・DBなどの代表例を確認します。リポジトリ直下からの相対パスを貼り付けてください。</p>
+          <div class="actions"><button type="button" id="check" class="primary">漏れをチェック <span aria-hidden="true">→</span></button><button type="button" id="clear" class="secondary">入力を消去</button></div>
+        </section>
+        <section class="panel result-panel" aria-labelledby="result-heading">
+          <div class="panel-heading"><h2 id="result-heading"><span class="step">02</span> 確認結果</h2><span id="count" class="count" hidden></span></div>
+          <p id="status" class="result-status" role="status" aria-live="polite">入力後に「漏れをチェック」を押してください。</p>
+          <div id="empty" class="empty-state"><span class="empty-icon" aria-hidden="true">⌕</span><p>確認したファイルの状態をここに表示します。</p><p class="hint">入力したパスやパターンは画面にそのまま表示するため、秘密値は貼らないでください。</p></div>
+          <div id="diagnostics" class="diagnostics" aria-live="polite"></div>
+          <ol id="findings" class="findings" aria-label="ファイルごとの確認結果"></ol>
+          <section id="suggestion-panel" class="suggestion-panel" aria-labelledby="suggestion-heading" hidden>
+            <div class="panel-heading"><h3 id="suggestion-heading">追記を検討する行</h3><button type="button" id="copy" class="text-button" disabled>行をコピー</button></div>
+            <pre id="suggestions"></pre>
+            <p id="copy-status" class="hint" role="status" aria-live="polite"></p>
+          </section>
+        </section>
+      </div>
+      <section class="notes" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">何を確認するか</h2>
+        <p>コメント、空行、否定の「!」、先頭・末尾の「/」、*・?・文字クラス[]・**、行の優先順位を使って、各パスに最後に効くパターンを調べます。除外されたディレクトリの中は、子だけを「!」で戻せない点も案内します。</p>
+        <p>よくある確認: 「.env」だけでは「.env.local」は除外されません。「/.env」はリポジトリ直下だけに効きます。「.env*」を使うときに共有用の「!.env.example」「!.env.sample」を戻す場合は、否定パターンを後ろに置きます。</p>
+        <p>このページは代表的なgitignoreパターンの確認補助です。Gitのすべてのバージョンや複数階層の.gitignoreを完全再現するものではありません。入力したファイル名や.gitignoreの内容は送信・保存されず、実ファイルやGitの追跡状態も読み取りません。すでに追跡中のファイルは、.gitignoreに追加しても追跡が続きます。秘密値が漏れた場合は失効・再発行を検討してください。</p>
+      </section>
+    </main>
+    <footer><a href="../../">← ツール一覧へ</a><p>小さな確認で、共有前の不安を減らす。</p></footer>
+  </div>
+</body>
+</html>
