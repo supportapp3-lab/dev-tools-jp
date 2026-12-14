@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>ufw設定チェッカー｜ufw statusで開けすぎポートを確認｜dev-tools-jp</title>
+  <meta name="description" content="ufw status・verbose・numbered の出力を貼るだけで DB や SSH の開放、IPv6 の設定を確認。入力は送信・保存しません。">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="checker.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header><a class="brand" href="../../">dev-tools-jp</a><span class="privacy">ブラウザ内で処理</span></header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">VPS・Ubuntu のファイアウォール設定</p>
+        <h1>ufw設定チェッカー</h1>
+        <p class="lead">DB・SSH の開けすぎや、IPv4 と IPv6 のルールの違いを見つけます。貼り付けた出力の送信や保存はしません。</p>
+      </section>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="input-heading">
+          <div class="panel-heading"><h2 id="input-heading"><span class="step">01</span> 出力を入力</h2></div>
+          <label for="config"><code>sudo ufw status verbose</code> などの出力を貼り付けてください</label>
+          <textarea id="config" rows="14" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Status: active&#10;3306/tcp  ALLOW IN  Anywhere"></textarea>
+          <p class="hint">status / verbose / numbered の英語出力。最大262,144文字、5,000行。</p>
+          <div class="actions"><button type="button" class="primary" id="check">設定をチェック</button><button type="button" class="secondary" id="sample">サンプル</button><button type="button" class="text-button" id="clear">入力を消去</button></div>
+        </section>
+        <section class="panel" aria-labelledby="result-heading">
+          <div class="panel-heading"><h2 id="result-heading"><span class="step">02</span> 確認結果</h2></div>
+          <p id="status" role="status">入力後に「設定をチェック」を押してください。</p>
+          <ol id="findings" class="findings" aria-label="設定の指摘"></ol>
+          <section id="commands" hidden>
+            <h3>修正コマンド例</h3>
+            <p>一括実行用ではありません。環境に合う例だけを選び、接続に必要な許可とルール番号を先に確認してください。<code>&lt;自分のIP&gt;</code> は実際の接続元に置き換えてください。</p>
+            <pre id="command-text"></pre>
+            <button type="button" class="secondary" id="copy">コマンド例をまとめてコピー</button>
+            <p id="copy-status" role="status"></p>
+          </section>
+          <details id="rule-list" hidden><summary id="rule-count"></summary><ol id="parsed-rules" class="rules"></ol></details>
+        </section>
+      </div>
+      <section class="notes">
+        <h2>使い方と注意点</h2>
+        <p>ルールの表示をもとに指摘します。実際の到達性、ルールの優先順による遮断、独自アプリプロファイルの具体的なポート、クラウド側のセキュリティグループは別途確認してください。現在の設定が安全だと保証するものではありません。</p>
+        <p><strong>SSH を閉じる前に別経路で入れることを確認してください。</strong> SSH 接続を切らずに、別セッションや管理コンソールで接続できることを確かめてください。ルール番号は操作で変わるため、削除の直前に <code>sudo ufw status numbered</code> で再確認してください。</p>
+        <p>Docker で公開したポートの制限は、UFW の表示だけで判断できません。Docker 側の公開設定も確認してください。</p>
+      </section>
+    </main>
+    <footer><a href="../../">← ツール一覧へ</a></footer>
+  </div>
+</body>
+</html>
