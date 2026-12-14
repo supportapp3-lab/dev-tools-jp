@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>IPv4 CIDR・サブネット計算機｜IP範囲・個数・マスクを計算｜dev-tools-jp</title>
+  <meta name="description" content="IPv4のCIDRやサブネットマスクからネットワーク範囲と利用可能なアドレス数を計算します。複数のIPv4アドレスの範囲判定もブラウザ内で行えます。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IPv4 CIDR・サブネット計算機｜dev-tools-jp">
+  <meta property="og:url" content="https://supportapp3-lab.github.io/dev-tools-jp/tools/cidr-calc/">
+  <meta property="og:locale" content="ja_JP">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23104f66'/%3E%3Cpath d='M7 17l10-10' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="calc.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header><a class="brand" href="../../">dev-tools-jp</a><span class="privacy">ブラウザ内で処理</span></header>
+    <main>
+      <h1>IPv4 CIDR・サブネット計算機</h1>
+      <p class="lead">ネットワークの範囲や利用可能なアドレス数を計算し、指定したIPv4アドレスが範囲内にあるか確認できます。</p>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="input-heading">
+          <h2 id="input-heading">サブネットを入力</h2>
+          <form id="calculator">
+            <label for="subnet">IPv4アドレスとプレフィックス長またはマスク</label>
+            <input id="subnet" type="text" value="192.168.1.42/24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="subnet-help">
+            <p id="subnet-help" class="hint">例 <code>192.168.1.42/24</code> または <code>192.168.1.42 255.255.255.0</code></p>
+            <label for="candidates">範囲を確認するIPv4アドレス（任意）</label>
+            <textarea id="candidates" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="candidates-help" placeholder="192.168.1.1&#10;192.168.2.1"></textarea>
+            <p id="candidates-help" class="hint">1行に1件入力してください。範囲判定にはネットワークの両端を含みます。</p>
+            <button type="submit">計算する</button>
+          </form>
+        </section>
+        <section class="panel" aria-labelledby="result-heading">
+          <h2 id="result-heading">計算結果</h2>
+          <p id="status" class="status" role="status"></p>
+          <dl id="summary" class="summary"></dl>
+          <div id="membership" hidden>
+            <h3>範囲判定</h3>
+            <div class="table-wrap">
+              <table aria-label="IPv4アドレスの範囲判定">
+                <thead><tr><th scope="col">行</th><th scope="col">入力アドレス</th><th scope="col">判定</th></tr></thead>
+                <tbody id="membership-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section class="panel notes" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">利用可能なアドレス数の数え方</h2>
+        <ul>
+          <li><strong>/0〜/30</strong> はネットワークアドレスとブロードキャストアドレスの2件を除きます。</li>
+          <li><strong>/31</strong> はRFC 3021に従い、ポイントツーポイントリンクで両端の2件を使えます。サブネット用のブロードキャストアドレスはありません。</li>
+          <li><strong>/32</strong> は単一のホストアドレスを表し、ブロードキャストアドレスはありません。</li>
+          <li>クラウドではサービス独自の予約IPがあるため、実際に割り当てられる数は各サービスの仕様を確認してください。</li>
+        </ul>
+        <p>アドレスの区分は入力したIPv4アドレスに対する目安です。入力はこのブラウザ内で処理し、送信・保存しません。</p>
+      </section>
+      <section class="panel notes" aria-labelledby="reference-heading">
+        <h2 id="reference-heading">プレフィックス早見表（/8〜/32）</h2>
+        <div class="table-wrap">
+          <table aria-labelledby="reference-heading">
+            <thead><tr><th scope="col">プレフィックス</th><th scope="col">サブネットマスク</th><th scope="col" class="number">総数</th><th scope="col" class="number">利用可能数</th></tr></thead>
+            <tbody id="prefix-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer><a href="../../">← ツール一覧へ</a></footer>
+  </div>
+</body>
+</html>
