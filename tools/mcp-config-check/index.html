@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>MCP設定チェッカー｜mcp.jsonのAPIキー直書き・危ない権限を確認｜dev-tools-jp</title>
+  <meta name="description" content="mcp.jsonやclaude_desktop_config.jsonのAPIキー直書き、広すぎる権限、HTTP接続などを日本語で確認。入力は送信・保存しません。">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="checker.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header"><a href="../../" class="brand">dev-tools-jp</a><span class="privacy"><span aria-hidden="true">●</span> ブラウザ内で処理</span></header>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">MCPを起動する、その前に</p>
+        <h1>MCP設定チェッカー</h1>
+        <p class="lead">Claude Desktop・Claude Code・CursorなどのMCP設定JSONから、APIキーの直書きや広すぎる権限を確認します。</p>
+      </div>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="input-heading">
+          <div class="panel-heading"><h2 id="input-heading"><span class="step">01</span> 設定を入力</h2><button type="button" id="sample" class="text-button">サンプル入力</button></div>
+          <label for="config">確認したい設定JSONを貼り付けてください</label>
+          <textarea id="config" rows="14" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder='{"mcpServers":{}}' aria-describedby="input-help"></textarea>
+          <p id="input-help" class="hint">最大50万文字。入力内容はどこにも送信・保存しません。</p>
+          <div class="actions"><button type="button" id="check" class="primary">設定をチェック</button><button type="button" id="clear" class="secondary">入力を消去</button></div>
+        </section>
+        <section class="panel result-panel" aria-labelledby="result-heading">
+          <div class="panel-heading"><h2 id="result-heading"><span class="step">02</span> サーバー別の確認結果</h2></div>
+          <p id="status" class="result-status" role="status">入力後に「設定をチェック」を押してください。</p>
+          <ul id="warnings" class="hint" hidden></ul>
+          <div id="findings"></div>
+          <section id="repair" class="repair" aria-labelledby="repair-heading" hidden>
+            <h2 id="repair-heading">修正例JSON</h2>
+            <p class="hint">MCP設定部分だけを抜き出し、検出した認証情報を置き換えた例です。元のファイル全体は上書きしないでください。権限・接続先などは手で直してください。環境変数の展開方法はクライアントによって異なります。未検出の秘密がないか、共有する前に確認してください。</p>
+            <label class="hint" for="example">コピーするJSON</label>
+            <textarea id="example" rows="8" readonly autocomplete="off" spellcheck="false"></textarea>
+            <div class="actions"><button type="button" id="copy" class="secondary">修正例をコピー</button></div>
+            <p id="copy-status" class="hint" role="status"></p>
+          </section>
+        </section>
+      </div>
+      <section class="notes" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">使い方と注意点</h2>
+        <p>claude_desktop_config.json、.mcp.json、.cursor/mcp.jsonなどの内容を貼り付けて確認します。サンプルには無効なダミー値だけを使っています。サーバーの起動や接続は行いません。</p>
+        <p>一度貼り付けたりコミットしたりして露出したキーは失効し、再発行してください。秘密を含み得るローカル設定ファイルは.gitignoreに入れ、既に追跡中なら追跡も外してください。</p>
+        <p>入力欄には元の値が残ります。画面共有前に消去してください。入力はどこにも送信・保存しませんが、ブラウザ拡張やOSのクリップボード管理には注意してください。</p>
+        <p>危険な設定の候補を見つける簡易チェックです。検出漏れ・誤検知があり、指摘なしでも安全とは限りません。</p>
+      </section>
+    </main>
+    <footer><a href="../../">← ツール一覧へ</a></footer>
+  </div>
+</body>
+</html>
