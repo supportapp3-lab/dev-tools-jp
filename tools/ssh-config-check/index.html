@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>SSHクライアント設定チェッカー｜~/.ssh/configの効かない設定や危ない設定を確認｜dev-tools-jp</title>
+  <meta name="description" content="SSHクライアントの ~/.ssh/config を貼り付けて、Host の順番で効かない設定、ProxyJump の競合、ホスト鍵やエージェント転送の設定を日本語で確認。貼った設定は送信・保存しません。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23104f66'/%3E%3Cpath d='M6 8l4 4-4 4m6 0h6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="checker.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header><a class="brand" href="../../">dev-tools-jp</a><span class="privacy">ブラウザ内で処理</span></header>
+    <main>
+      <section class="intro">
+        <h1>SSHクライアント設定チェッカー</h1>
+        <p class="lead"><code>~/.ssh/config</code> を貼り付けると、Host の順番で効かない設定や、接続先・ホスト鍵の確認に影響する設定を日本語で指摘します。貼った設定は送信・保存しません。</p>
+      </section>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="input-heading">
+          <div class="panel-heading">
+            <h2 id="input-heading"><label for="config">SSH クライアント設定</label></h2>
+            <button type="button" id="clear" class="text-button">入力を消去</button>
+          </div>
+          <textarea id="config" rows="15" aria-describedby="input-limit" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Host vps&#10;  HostName vps.example.com&#10;  User ubuntu"></textarea>
+          <p id="input-limit" class="hint">最大262,144文字・5,000行</p>
+          <div class="actions">
+            <button type="button" id="check" class="primary">設定をチェック</button>
+            <button type="button" id="sample">サンプル</button>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="result-heading">
+          <div class="panel-heading">
+            <h2 id="result-heading">確認結果</h2>
+            <button type="button" id="copy" class="text-button" disabled>まとめをコピー</button>
+          </div>
+          <p id="status" class="result-status" role="status">入力後に「設定をチェック」を押してください。</p>
+          <p id="copy-status" class="result-status" role="status" hidden></p>
+          <ol id="findings" class="findings" aria-label="設定の確認結果"></ol>
+        </section>
+      </div>
+      <section class="notes" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">使い方と注意点</h2>
+        <p>設定全体を貼り付けて「設定をチェック」を押します。行番号と修正例を確認し、「まとめをコピー」で結果をコピーできます。</p>
+        <p>OpenSSH は多くの項目で最初に指定された値を使うため、接続先ごとの設定は共通の <code>Host *</code> より前に置きます。</p>
+        <p>Include 先は読み込まず、Match の条件は評価しません。ワイルドカード同士の重なりは、同じパターンなど適用範囲が明確な場合に指摘します。実際の設定は OpenSSH のバージョンや接続条件によって変わります。</p>
+      </section>
+    </main>
+    <footer><a href="../../">← ツール一覧へ</a></footer>
+  </div>
+</body>
+</html>
