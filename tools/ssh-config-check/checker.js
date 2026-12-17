@@ -69,14 +69,15 @@
   }
 
   function hostScope(line, patterns) {
-    const positive = patterns.filter(pattern => !pattern.startsWith('!'));
-    const negative = patterns.filter(pattern => pattern.startsWith('!')).map(pattern => pattern.slice(1));
+    const unique = [...new Set(patterns)];
+    const positive = unique.filter(pattern => !pattern.startsWith('!'));
+    const negative = new Set(unique.filter(pattern => pattern.startsWith('!')).map(pattern => pattern.slice(1)));
     return {
       type: 'host', line, positive, negative,
-      all: negative.length === 0 && positive.includes('*'),
+      all: negative.size === 0 && positive.includes('*'),
       wide: positive.some(pattern => WILDCARD.test(pattern)),
-      key: JSON.stringify([...new Set(patterns)].sort()),
-      inactive: positive.length === 0 || negative.includes('*') || positive.every(pattern => negative.includes(pattern)),
+      key: JSON.stringify(unique.sort()),
+      inactive: negative.has('*') || positive.every(pattern => negative.has(pattern)),
       first: new Map()
     };
   }
@@ -137,11 +138,15 @@
       for (const candidate of wildcard.get(keyword) || []) {
         if (literal && literal.line < candidate.line) break;
         if (globBudget <= 0) break;
-        const matches = patterns => patterns.some(pattern => {
-          // Host patterns operate on bytes. Compare ordinary ASCII names here.
-          globBudget -= 1 + host.length * pattern.length;
-          return globBudget >= 0 && /^[\x21-\x7e]+$/.test(pattern) && globMatches(host, pattern);
-        });
+        const matches = patterns => {
+          for (const pattern of patterns) {
+            // Host patterns operate on bytes. Compare ordinary ASCII names here.
+            globBudget -= 1 + host.length * pattern.length;
+            if (globBudget < 0) break;
+            if (/^[\x21-\x7e]+$/.test(pattern) && globMatches(host, pattern)) return true;
+          }
+          return false;
+        };
         if (matches(candidate.scope.positive) && !matches(candidate.scope.negative) && globBudget >= 0) return candidate;
       }
       return literal;
@@ -153,22 +158,21 @@
       const common = universal.get(keyword);
       let earlier = [local, same, common].filter(Boolean).sort((a, b) => a.line - b.line)[0];
       let host;
-      const literalOnly = block.type === 'host' && !block.wide && block.negative.length === 0;
+      const literalOnly = block.type === 'host' && !block.wide && block.negative.size === 0;
       if (!earlier && literalOnly) {
         for (const target of block.positive) {
           if (!/^[a-z0-9_.:-]+$/.test(target)) continue;
           earlier = firstForHost(keyword, target);
           if (earlier) {
-            if (block.positive.some(pattern => pattern !== target)) host = target;
+            if (block.positive.length > 1) host = target;
             break;
           }
         }
       }
       if (earlier) {
-        const target = host ? `${host} への接続では` : '';
         const source = earlier.scope.all && earlier.scope.type === 'host' ? 'Host * の' : '';
         add('duplicate', '中', line, `後ろの ${label} は${host ? ` ${host} では` : ''}効きません`,
-          `${target}${earlier.line}行目の${source} ${label} が先に値を決めています。OpenSSH はこの項目の最初の値を使います。`,
+          `${earlier.line}行目に先行する ${source}${label} の指定があります。OpenSSH はこの項目の最初の値を使います。`,
           '重複する行を整理し、接続先ごとの設定を共通設定より前に置いてください。');
       }
       if (local) return;
@@ -194,7 +198,7 @@
 
     function checkRisk(keyword, values, line) {
       const value = values[0].toLowerCase();
-      if (keyword === 'stricthostkeychecking' && ['no', 'off'].includes(value)) {
+      if (keyword === 'stricthostkeychecking' && ['no', 'off', 'false'].includes(value)) {
         add('strict-host-key', '高', line, 'ホスト鍵の厳格な確認が無効です',
           '未知のホスト鍵を自動で受け入れ、鍵の変更時も条件によっては接続を続けるため、なりすましを見逃すおそれがあります。',
           '確認済みのホスト鍵を登録し、StrictHostKeyChecking yes を指定してください。');
@@ -203,7 +207,7 @@
         add('known-hosts-file', onlyNull ? '高' : '低', line, 'UserKnownHostsFile に /dev/null が指定されています',
           '/dev/null からホスト鍵は読み込めず、書き込んでも保持されません。照合にはほかのホスト鍵の取得元が必要です。',
           'UserKnownHostsFile ~/.ssh/known_hosts など、鍵を保持するファイルを使ってください。');
-      } else if (keyword === 'forwardagent' && value === 'yes' && block.wide) {
+      } else if (keyword === 'forwardagent' && ['yes', 'true'].includes(value) && block.wide) {
         add('forward-agent', '中', line, '広い範囲で ForwardAgent が有効です',
           '接続先で転送ソケットを使える利用者が、接続している間にローカルのエージェントへ署名を要求できる場合があります。',
           '必要な接続先のブロックにだけ ForwardAgent yes を置き、その後ろの Host * に ForwardAgent no を指定してください。');
@@ -279,7 +283,7 @@
           `${previous}行目の指定が先に適用されるため、後ろの ${label} は効きません。`,
           '踏み台を指定する場合は ProxyJump bastion など、使う方法を一つにしてください。');
       }
-      // OpenSSH stores a ForwardAgent socket path separately from the boolean flag.
+      // Precedence between ForwardAgent flags and socket paths varies by OpenSSH version.
       const agentPath = keyword === 'forwardagent' && !/^(yes|no|true|false)$/i.test(values[0]);
       if (!repeatable.has(keyword) && !agentPath) checkRepeated(keyword, label, line);
     }

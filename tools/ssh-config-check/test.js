@@ -50,6 +50,7 @@ test('overlap is proven for literal targets and respects Host exclusions', () =>
 test('wildcard intersections and distinct Host casing do not cause speculative duplicates', () => {
   const findings = findingsFor('Host *prod', 'User first', 'Host prod*', 'User second', 'Host VPS', 'Port 22', 'Host vps', 'Port 23');
   assert.deepEqual(locations(findings), [['pattern-host', 1], ['pattern-host', 3]]);
+  assert.deepEqual(findingsFor('Host * !*', 'User root', 'ForwardAgent yes', 'Host vps', 'User ubuntu'), []);
 });
 
 test('multiple identities, certificates, forwardings and SendEnv entries are additive', () => {
