@@ -174,7 +174,9 @@ test('HTML has strict CSP, local assets, Japanese metadata, and no form or exter
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   assert.match(html, /connect-src 'none'/); assert.match(html, /script-src 'self'/); assert.match(html, /style-src 'self'/); assert.match(html, /form-action 'none'/);
   assert.match(html, /GitHub Actions ワークフロー安全チェッカー/); assert.match(html, /name="description"/);
-  assert.ok(!/<form|<iframe|<(?:script|link)[^>]+(?:src|href)=["']https?:/i.test(html));
+  const canonical = '<link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/gha-check/">';
+  assert.ok(html.includes(canonical));
+  assert.doesNotMatch(html.replace(canonical, ''), /<form|<iframe|<(?:script|link)[^>]+(?:src|href)=["']https?:/i);
 });
 
 test('top page links to the new checker', () => {

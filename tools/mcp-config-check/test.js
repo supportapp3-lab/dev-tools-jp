@@ -99,7 +99,11 @@ test('safe DOM and network policy, local assets, home link and sitemap registrat
   const read = p => fs.readFileSync(path.join(__dirname,p), 'utf8');
   assert.match(read('index.html'), /connect-src 'none'; form-action 'none'/);
   assert.deepEqual(Array.from(read('index.html').matchAll(/\b(?:href|src)="([^"]+)"/g), m => m[1]),
-    ['icon.svg', 'style.css', 'checker.js', 'app.js', '../../', '../../']);
+    [
+      'https://supportapp3-lab.github.io/dev-tools-jp/tools/mcp-config-check/',
+      'icon.svg', 'style.css', 'checker.js', 'app.js', '../../',
+      '../agent-config-check/', '../gitignore-check/', '../token-count/', '../../',
+    ]);
   assert.doesNotMatch(read('app.js') + read('checker.js'), /\b(?:innerHTML|insertAdjacentHTML|fetch|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage)\s*[.(=]/);
   assert.match(read('../../index.html'), /href="tools\/mcp-config-check\/"/);
   assert.match(read('../../sitemap.xml'), /<loc>https:\/\/supportapp3-lab\.github\.io\/dev-tools-jp\/tools\/mcp-config-check\/<\/loc>/);

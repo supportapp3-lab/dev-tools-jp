@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>systemd ユニット安全チェッカー｜.service の権限・キー直書きを確認｜dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/systemd-check/">
   <meta name="description" content="systemd .service のroot実行、隔離設定、権限、環境変数へのキー直書きなどをブラウザ内で確認します。入力は送信・保存しません。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="systemd ユニット安全チェッカー | dev-tools-jp">
@@ -52,6 +53,14 @@
         <h2>推奨設定を足した例</h2>
         <label for="recommendation">用途に合わせて調整してから unit に反映してください</label>
         <textarea id="recommendation" rows="12" readonly spellcheck="false" aria-label="推奨設定の例"></textarea>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../sshd-check/">sshd_config安全チェッカー</a></li>
+          <li><a href="../chmod-calc/">chmod 権限計算機</a></li>
+          <li><a href="../cron-ja/">cron式の日本語翻訳機</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a><p>すべての処理はお使いのブラウザ内で完結します。</p></footer>

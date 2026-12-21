@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>sshd_config安全チェッカー | dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/sshd-check/">
   <meta name="description" content="sshd_configの認証・転送・暗号設定をブラウザ内で確認。Include先は読み込まず、入力は送信・保存しません。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="sshd_config安全チェッカー | dev-tools-jp">
@@ -57,6 +58,14 @@
         <p>OpenSSHの既定値はバージョンによって異なります。PermitRootLoginやPasswordAuthenticationが未指定でも、実際の安全性を断定できません。Port 22は情報表示で、ポート番号の変更だけではセキュリティの本質的な対策になりません。</p>
         <p>設定を変更した後は <code>sudo sshd -t</code> で文法を確認してください。現在のSSH接続を切らずに、別ターミナルからログインできることを確かめてください。</p>
         <p>外部送信・保存・ログイン・広告・外部スクリプトはありません。結果は設定全体の安全性を保証するものではありません。</p>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../ssh-config-check/">SSHクライアント設定チェッカー</a></li>
+          <li><a href="../ufw-check/">ufw設定チェッカー</a></li>
+          <li><a href="../systemd-check/">systemd ユニット安全チェッカー</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a><p>すべての処理はお使いのブラウザ内で完結します。</p></footer>

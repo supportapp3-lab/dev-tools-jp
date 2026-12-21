@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>文字数・トークン数カウンター | dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/token-count/">
   <meta name="description" content="文字数、行数、UTF-8バイト数を数え、GPT系・Claude系のトークン数を概算。入力は送信せずブラウザ内で処理します。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="文字数・トークン数カウンター | dev-tools-jp">
@@ -62,6 +63,13 @@
         <p>テキストを貼り付けるか入力例を選ぶと、約100ミリ秒後に集計が更新されます。空白区切りの語数は、空白を使わない日本語などでは参考値です。</p>
         <p>トークン数は概算です。英数字などはGPT系を約4文字で1トークン、Claude系を約3.5文字で1トークンとして計算します。漢字・かななどのCJK文字はGPT系を約1文字あたり1トークン、Claude系を約1文字あたり1.3トークンとして計算します。これは一般的な目安で、実際のモデル用トークナイザーではありません。モデルや文章によって結果は変わるため、正確なトークン数・料金の見積もりには使えません。</p>
         <p>このツールは入力内容を外部に送信せず、保存・ログインもしません。解析はブラウザ内で完結します。機密情報の取り扱いは、お使いの端末やブラウザの設定にも注意してください。</p>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../agent-config-check/">AIエージェント設定チェッカー</a></li>
+          <li><a href="../mcp-config-check/">MCP設定チェッカー</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a><p>入力はブラウザ内で処理します。</p></footer>

@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>Dockerfile 安全チェッカー（ブラウザ内で完結） | dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/dockerfile-check/">
   <meta name="description" content="Dockerfileのroot実行、秘密情報、latestタグなどの見直し候補を日本語で簡易確認。入力はブラウザ内だけで処理し、送信・保存しません。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Dockerfile 安全チェッカー | dev-tools-jp">
@@ -49,6 +50,14 @@
         <p>入力はこのタブのメモリだけで扱い、ネットワーク送信や保存をしません。広告、解析、外部ライブラリ、CDN、フォームはありません。</p>
         <p>Dockerfileで <code>--privileged</code> 相当のコンテナ権限は指定できないため、このツールのチェック対象外です。実行時の権限とマウントは別途確認してください。</p>
         <p>Dockerfileの構文や命令は<a href="https://docs.docker.com/reference/dockerfile/" target="_blank" rel="noopener noreferrer">Docker公式リファレンス</a>でも確認できます（リンクを開くと外部ページへ移動します）。</p>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../compose-check/">Docker Compose設定の安全チェッカー</a></li>
+          <li><a href="../gha-check/">GitHub Actions ワークフロー安全チェッカー</a></li>
+          <li><a href="../gitignore-check/">.gitignore 秘密ファイル漏れチェッカー</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a><p>すべての処理はお使いのブラウザ内で完結します。</p></footer>
