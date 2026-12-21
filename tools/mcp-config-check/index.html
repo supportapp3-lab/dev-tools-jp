@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>MCP設定チェッカー｜mcp.jsonのAPIキー直書き・危ない権限を確認｜dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/mcp-config-check/">
   <meta name="description" content="mcp.jsonやclaude_desktop_config.jsonのAPIキー直書き、広すぎる権限、HTTP接続などを日本語で確認。入力は送信・保存しません。">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -50,6 +51,14 @@
         <p>一度貼り付けたりコミットしたりして露出したキーは失効し、再発行してください。秘密を含み得るローカル設定ファイルは.gitignoreに入れ、既に追跡中なら追跡も外してください。</p>
         <p>入力欄には元の値が残ります。画面共有前に消去してください。入力はどこにも送信・保存しませんが、ブラウザ拡張やOSのクリップボード管理には注意してください。</p>
         <p>危険な設定の候補を見つける簡易チェックです。検出漏れ・誤検知があり、指摘なしでも安全とは限りません。</p>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../agent-config-check/">AIエージェント設定チェッカー</a></li>
+          <li><a href="../gitignore-check/">.gitignore 秘密ファイル漏れチェッカー</a></li>
+          <li><a href="../token-count/">文字数・トークン数カウンター</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a></footer>

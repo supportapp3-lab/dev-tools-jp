@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>JWTデコード＆安全チェック（ブラウザ内で完結） | dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/jwt-check/">
   <meta name="description" content="JWTのヘッダーとペイロードをブラウザ内でデコードし、alg none・期限・機微情報らしき内容などを日本語で確認。入力を送信・保存しません。">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -45,6 +46,13 @@
         <p>alg:none、expの有無と期限、30日を超える有効期間、未来のnbf、機微情報らしいキーやメールアドレス・電話番号らしい値、HS系アルゴリズムの共有鍵、kid/jku/x5uヘッダーを確認します。</p>
         <p>JWTは通常、署名されていても暗号化されていません。ペイロードに秘密情報を入れないでください。ここでは内容をデコードするだけで、署名の正しさ・発行元・権限・受け入れ側の実装は検証しません。結果は安全性を保証せず、簡易的なヒューリスティックです。</p>
         <p>JWE（5パート）は対象外です。入力はこのページのメモリ内でだけ処理し、保存・送信・外部CDN・広告・解析タグは使いません。共有端末では作業後に入力を消去してください。</p>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../headers-check/">HTTPセキュリティヘッダー チェッカー</a></li>
+          <li><a href="../agent-config-check/">AIエージェント設定チェッカー</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a><span>ブラウザ内で処理</span></footer>

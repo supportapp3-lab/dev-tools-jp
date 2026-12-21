@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>SSHクライアント設定チェッカー｜~/.ssh/configの効かない設定や危ない設定を確認｜dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/ssh-config-check/">
   <meta name="description" content="SSHクライアントの ~/.ssh/config を貼り付けて、Host の順番で効かない設定、ProxyJump の競合、ホスト鍵やエージェント転送の設定を日本語で確認。貼った設定は送信・保存しません。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23104f66'/%3E%3Cpath d='M6 8l4 4-4 4m6 0h6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
@@ -48,6 +49,14 @@
         <p>設定全体を貼り付けて「設定をチェック」を押します。行番号と修正例を確認し、「まとめをコピー」で結果をコピーできます。</p>
         <p>OpenSSH は多くの項目で最初に指定された値を使うため、接続先ごとの設定は共通の <code>Host *</code> より前に置きます。</p>
         <p>Include 先は読み込まず、Match の条件は評価しません。ワイルドカード同士の重なりは、同じパターンなど適用範囲が明確な場合に指摘します。実際の設定は OpenSSH のバージョンや接続条件によって変わります。</p>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../sshd-check/">sshd_config安全チェッカー</a></li>
+          <li><a href="../ufw-check/">ufw設定チェッカー</a></li>
+          <li><a href="../cidr-calc/">IPv4 CIDR・サブネット計算機</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a></footer>

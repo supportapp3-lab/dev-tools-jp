@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>nginx設定セキュリティチェッカー | dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/nginx-check/">
   <meta name="description" content="nginx設定のTLS、ヘッダー、公開範囲などの見直し候補をブラウザ内で確認します。設定は送信・保存しません。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="nginx設定セキュリティチェッカー | dev-tools-jp">
@@ -49,6 +50,14 @@
         <p>設定全体を貼り付けてチェックしてください。サンプルは検出例を示すもので、本番環境の安全性を保証しません。秘密鍵らしい開始マーカーを検出した場合も、入力内容やパスは表示しません。</p>
         <p>このツールは限定的なブロック・ディレクティブ解析です。nginxの構文検証、変数展開、実効設定、モジュール・バージョン差、include先の内容や別ファイルで定義された継承は確認しません。正規表現location、複雑な変数・条件分岐などで誤検出や見逃しがありえます。検出ゼロでも安全とは限りません。</p>
         <p>入力はタブ内のメモリだけで処理し、送信・保存しません。ブラウザ拡張機能や端末自体からの読取りを防ぐものではありません。広告、解析タグ、外部ライブラリ、フォームはありません。</p>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../headers-check/">HTTPセキュリティヘッダー チェッカー</a></li>
+          <li><a href="../ufw-check/">ufw設定チェッカー</a></li>
+          <li><a href="../compose-check/">Docker Compose設定の安全チェッカー</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a><p>処理はお使いのブラウザ内で完結します。</p></footer>

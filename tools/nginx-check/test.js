@@ -176,6 +176,8 @@ test('HTML has strict CSP, local assets and Japanese SEO metadata', () => {
   assert.match(html, /connect-src 'none'/); assert.match(html, /script-src 'self'/); assert.match(html, /style-src 'self'/); assert.match(html, /form-action 'none'/);
   assert.match(html, /<title>nginx設定セキュリティチェッカー/); assert.match(html, /name="description"/);
   assert.match(html, /aria-label="メインナビゲーション"/);
-  assert.ok(!/<form|<iframe|<img|<(?:script|link)[^>]+(?:src|href)=["']https?:/i.test(html));
+  const canonical = '<link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/nginx-check/">';
+  assert.ok(html.includes(canonical));
+  assert.doesNotMatch(html.replace(canonical, ''), /<form|<iframe|<img|<(?:script|link)[^>]+(?:src|href)=["']https?:/i);
 });
 console.log(`\n${passed} tests passed`);

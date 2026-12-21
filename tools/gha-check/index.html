@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>GitHub Actions ワークフロー安全チェッカー | dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/gha-check/">
   <meta name="description" content="GitHub Actionsワークフローの危険な設定を日本語で簡易確認。YAMLはブラウザ内だけで処理し、送信・保存しません。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="GitHub Actions ワークフロー安全チェッカー | dev-tools-jp">
@@ -49,6 +50,14 @@
         <p>workflow YAML 1ファイル分を貼り付けて確認してください。結果は入力行番号と短い修正案を示します。秘密らしい値やソース行は表示しません。危ない例はダミー値だけを使っています。</p>
         <p>これはインデントを使う簡易YAML解析で、完全なYAML検証ではありません。アンカー・複雑なYAML書式・式の意味やworkflowの実効権限は検証しません。actionlintやzizmorの代わりではなく、検出ゼロでも安全を保証しません。</p>
         <p>入力はタブ内のメモリだけで処理し、ネットワーク送信や保存をしません。広告、解析タグ、外部ライブラリ、フォームもありません。</p>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../dockerfile-check/">Dockerfile 安全チェッカー</a></li>
+          <li><a href="../gitignore-check/">.gitignore 秘密ファイル漏れチェッカー</a></li>
+          <li><a href="../agent-config-check/">AIエージェント設定チェッカー</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a><p>処理はお使いのブラウザ内で完結します。</p></footer>

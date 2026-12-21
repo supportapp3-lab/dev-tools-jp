@@ -157,7 +157,9 @@ test('HTML uses strict CSP, local assets, Japanese search metadata and the home 
   assert.match(html, /form-action 'none'/); assert.match(html, /<title>systemd ユニット安全チェッカー/);
   assert.match(html, /name="description"/); assert.match(html, /aria-label="メインナビゲーション"/);
   assert.match(home, /tools\/systemd-check\//);
-  assert.ok(!/<form|<iframe|<img|<(?:script|link)[^>]+(?:src|href)=["']https?:/i.test(html));
+  const canonical = '<link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/systemd-check/">';
+  assert.ok(html.includes(canonical));
+  assert.doesNotMatch(html.replace(canonical, ''), /<form|<iframe|<img|<(?:script|link)[^>]+(?:src|href)=["']https?:/i);
   assert.ok(!/fetch\(|XMLHttpRequest|localStorage|sessionStorage|WebSocket/i.test(fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8')));
 });
 

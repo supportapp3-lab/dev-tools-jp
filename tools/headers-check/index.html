@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>HTTPセキュリティヘッダー チェッカー（CSP・HSTS・Cookie／ブラウザ内で完結） | dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/headers-check/">
   <meta name="description" content="貼り付けたHTTPレスポンスヘッダーからCSP・HSTS・Cookieなどの見直し候補を日本語で確認。入力はブラウザ内だけで処理し、送信・保存しません。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="HTTPセキュリティヘッダー チェッカー | dev-tools-jp">
@@ -50,6 +51,13 @@
         <p><code>curl -sI https://example.com</code> で1回分を、リダイレクトを含める場合は <code>curl -sIL https://example.com</code> でヘッダーを取得して貼り付けます。HTTPステータス行はあってもなくても構いません。複数レスポンスが含まれる場合は最後のレスポンスを対象にします。</p>
         <p>貼り付けたヘッダーだけを見る簡易チェックで、脆弱性診断やサーバー全体の検査の代わりではありません。ページごとにヘッダーが異なることがあり、検出ゼロでも安全を保証しません。サンプルはダミー値です。</p>
         <p>入力はタブ内のメモリだけで処理し、ネットワーク送信・保存をしません。広告、解析タグ、外部ライブラリ、CDN、フォームはありません。</p>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../nginx-check/">nginx設定セキュリティチェッカー</a></li>
+          <li><a href="../jwt-check/">JWTデコード＆安全チェック</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a><p>処理はお使いのブラウザ内で完結します。</p></footer>

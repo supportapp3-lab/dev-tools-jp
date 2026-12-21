@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>chmod 権限計算機｜755・644・600の意味を日本語で｜dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/chmod-calc/">
   <meta name="description" content="chmodの数値と記号を相互変換し、所有者・グループ・その他の権限や危険な設定を日本語で確認できます。入力はブラウザ内だけで処理します。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="chmod 権限計算機｜dev-tools-jp">
@@ -70,6 +71,14 @@
         <p>数値や記号を入力するか、チェックボックスやプリセットを操作します。どの方法でも他の表示に反映されます。ls -l形式の先頭のファイル種別文字は権限計算から除きます。</p>
         <p>警告は一般的な確認ポイントです。実効アクセスはACL、親ディレクトリ、所有者、グループ、サービス設定などにも左右されます。警告がない場合も安全性を保証しません。実行前に対象パスとコマンドを確認してください。</p>
         <p>入力値はブラウザのメモリ内だけで処理し、外部送信・保存・ログイン・広告・外部ライブラリは使いません。</p>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../systemd-check/">systemd ユニット安全チェッカー</a></li>
+          <li><a href="../sshd-check/">sshd_config安全チェッカー</a></li>
+          <li><a href="../dockerfile-check/">Dockerfile 安全チェッカー</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a><p>すべての処理はお使いのブラウザ内で完結します。</p></footer>

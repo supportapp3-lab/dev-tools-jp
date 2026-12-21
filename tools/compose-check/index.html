@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>Docker Compose設定の安全チェッカー | dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/compose-check/">
   <meta name="description" content="docker-compose.ymlの危険な権限・Dockerソケット・DBポート公開・キー直書きなどを日本語で簡易チェック。入力はブラウザ内で処理し、値をマスク。送信・保存しません。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Docker Compose設定の安全チェッカー | dev-tools-jp">
@@ -48,6 +49,14 @@
         <p>簡易的な行・インデント解析です。services以下の一般的なブロック形式、短い配列・マップ、ports/volumesの短縮・長形式を対象にします。YAMLの文法検証・アンカー/エイリアス展開・複数ファイルのマージ・変数展開・env_file/include/extends先の取得はしません。複雑なフロー形式、複数行文字列などでは見逃しや誤検出があります。未確認の書式は注意を表示し、検出ゼロでも安全とは限りません。</p>
         <p>入力はこのタブのメモリだけで扱います。拡張機能や端末自体からの読取りを防ぐ機能ではありません。共有前は「入力を消去」を押してください。広告・アフィリエイト・解析タグ・外部ライブラリはありません。</p>
         <p>設定の意味は<a href="https://docs.docker.com/reference/compose-file/services/" target="_blank" rel="noopener noreferrer">Docker公式のサービス設定</a>で確認できます（リンクを開くと外部ページへ移動します）。</p>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../dockerfile-check/">Dockerfile 安全チェッカー</a></li>
+          <li><a href="../agent-config-check/">AIエージェント設定チェッカー</a></li>
+          <li><a href="../nginx-check/">nginx設定セキュリティチェッカー</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a><p>すべての処理はお使いのブラウザ内で完結します。</p></footer>

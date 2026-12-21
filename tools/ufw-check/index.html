@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>ufw設定チェッカー｜ufw statusで開けすぎポートを確認｜dev-tools-jp</title>
+  <link rel="canonical" href="https://supportapp3-lab.github.io/dev-tools-jp/tools/ufw-check/">
   <meta name="description" content="ufw status・verbose・numbered の出力を貼るだけで DB や SSH の開放、IPv6 の設定を確認。入力は送信・保存しません。">
   <link rel="stylesheet" href="style.css">
   <script defer src="checker.js"></script>
@@ -47,6 +48,14 @@
         <p>ルールの表示をもとに指摘します。実際の到達性、ルールの優先順による遮断、独自アプリプロファイルの具体的なポート、クラウド側のセキュリティグループは別途確認してください。現在の設定が安全だと保証するものではありません。</p>
         <p><strong>SSH を閉じる前に別経路で入れることを確認してください。</strong> SSH 接続を切らずに、別セッションや管理コンソールで接続できることを確かめてください。ルール番号は操作で変わるため、削除の直前に <code>sudo ufw status numbered</code> で再確認してください。</p>
         <p>Docker で公開したポートの制限は、UFW の表示だけで判断できません。Docker 側の公開設定も確認してください。</p>
+      </section>
+      <section class="notes" aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">関連ツール</h2>
+        <ul>
+          <li><a href="../cidr-calc/">IPv4 CIDR・サブネット計算機</a></li>
+          <li><a href="../sshd-check/">sshd_config安全チェッカー</a></li>
+          <li><a href="../nginx-check/">nginx設定セキュリティチェッカー</a></li>
+        </ul>
       </section>
     </main>
     <footer><a href="../../">← ツール一覧へ</a></footer>
